@@ -69,7 +69,7 @@ def hra(hra_id):
     db.close()
     return render_template("hra.html", hra=hra, hodnoceni=hodnoceni)
 
-
+#todle jsem delal ai protoze jsem myslel ze bych nemel cas, ale ted vim ze bude dalsi hodina tak to udelam rucne
 @app.route("/rating", methods=["GET", "POST"])
 def rating():
     db = get_db()
