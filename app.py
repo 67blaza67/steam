@@ -8,6 +8,26 @@ app = Flask(__name__)
 DATABAZE = Path(__file__).parent / "databaze.db"
 
 
+def initialize_db():
+    db = sqlite3.connect(DATABAZE)
+    db.execute("PRAGMA foreign_keys = ON")
+    hra_exists = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'hra'"
+    ).fetchone()
+    db.executescript(
+        (Path(__file__).parent / "schema.sql").read_text(encoding="utf-8")
+    )
+    if hra_exists is None:
+        db.executescript(
+            (Path(__file__).parent / "data.sql").read_text(encoding="utf-8")
+        )
+    db.commit()
+    db.close()
+
+
+initialize_db()
+
+
 def get_db():
     db = sqlite3.connect(DATABAZE)
     db.row_factory = sqlite3.Row
@@ -43,8 +63,8 @@ def hra(hra_id):
     hra = db.execute(
         """
         SELECT h.*,
-               ROUND(AVG(hod.doporucuje) * 100, 1) AS prumerne_hodnoceni,
-               COUNT(hod.id) AS pocet_hodnoceni
+        ROUND(AVG(hod.doporucuje) * 100, 1) AS prumerne_hodnoceni,
+        COUNT(hod.id) AS pocet_hodnoceni
         FROM hra AS h
         LEFT JOIN hodnoceni AS hod ON hod.hra_id = h.id
         WHERE h.id = ?
@@ -69,7 +89,7 @@ def hra(hra_id):
     db.close()
     return render_template("hra.html", hra=hra, hodnoceni=hodnoceni)
 
-#todle jsem delal ai protoze jsem myslel ze bych nemel cas, ale ted vim ze bude dalsi hodina tak to udelam rucne
+
 @app.route("/rating", methods=["GET", "POST"])
 def rating():
     db = get_db()
