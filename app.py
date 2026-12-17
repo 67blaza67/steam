@@ -93,52 +93,17 @@ def hra(hra_id):
 @app.route("/rating", methods=["GET", "POST"])
 def rating():
     db = get_db()
-
     if request.method == "POST":
-        hra_id_text = request.form.get("hra_id", "")
+        hra_id = request.form.get("hra_id", "")
         doporucuje = request.form.get("doporucuje")
-        pocet_hodin_text = request.form.get("pocet_hodin", "").strip()
-        obsahuje_text = 1 if request.form.get("obsahuje_text") == "1" else 0
-
-        try:
-            hra_id = int(hra_id_text)
-        except ValueError:
-            db.close()
-            abort(400)
-
-        exists = db.execute(
-            "SELECT 1 FROM hra WHERE id = ?", (hra_id,)
-        ).fetchone()
-        if exists is None:
-            db.close()
-            abort(404)
-
-        if doporucuje not in ("0", "1"):
-            db.close()
-            abort(400)
-
-        pocet_hodin = None
-        if pocet_hodin_text:
-            try:
-                pocet_hodin = int(pocet_hodin_text)
-            except ValueError:
-                db.close()
-                abort(400)
-
-            if pocet_hodin <= 0:
-                db.close()
-                abort(400)
-
+        pocet_hodin = request.form.get("pocet_hodin", "").strip()
+        pocet_hodin = int(pocet_hodin) if pocet_hodin else None
+        obsahuje_text = 1 if request.form.get("obsahuje_text") else 0
         db.execute(
-            """
-            INSERT INTO hodnoceni (hra_id, doporucuje, pocet_hodin, obsahuje_text)
-            VALUES (?, ?, ?, ?)
-            """,
-            (hra_id, int(doporucuje), pocet_hodin, obsahuje_text),
+            "INSERT INTO hodnoceni (hra_id, doporucuje, pocet_hodin, obsahuje_text) VALUES (?, ?, ?, ?)",
+            (hra_id, doporucuje, pocet_hodin, obsahuje_text),
         )
         db.commit()
-        db.close()
-        return redirect(url_for("rating"))
 
     hry = db.execute(
         "SELECT id, nazev FROM hra ORDER BY nazev"
