@@ -6,3 +6,4 @@ Spustí se jako stranka runnutim app.py
 data.sql obsahuje vzorove hry a recenze
 schema.sql obsahuje tvorbu tabulek
 
+SPatne napsane melo byt v .md paja nedava pozor dal bych mu 5 nepustil k maturite
