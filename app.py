@@ -111,6 +111,32 @@ def rating():
     db.close()
     return render_template("rating.html", hry=hry)
 
+@app.route("/add_game", methods=["GET", "POST"])
+def add_game():
+    db = get_db()
+    if request.method == "POST":
+        nazev = request.form.get("nazev", "").strip()
+        zanr = request.form.get("zanr", "").strip()
+        dostupna = 1 if request.form.get("dostupna") else 0
+        demo = 1 if request.form.get("demo") else 0
+
+        if not nazev or not zanr:
+            db.close()
+            return render_template(
+                "add_game.html",
+                error="Název a žánr jsou povinné.",
+            )
+
+        db.execute(
+            "INSERT INTO hra (nazev, zanr, dostupna, demo) VALUES (?, ?, ?, ?)",
+            (nazev, zanr, dostupna, demo),
+        )
+        db.commit()
+        db.close()
+        return redirect(url_for("index"))
+
+    db.close()
+    return render_template("add_game.html")
 
 if __name__ == "__main__":
     app.run(debug=True)

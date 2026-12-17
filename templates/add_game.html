@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulek %}Přidat hru{% endblock %}
+
+{% block obsah %}
+<h1>Přidat hru</h1>
+
+{% if error %}
+<p>{{ error }}</p>
+{% endif %}
+
+<form action="{{ url_for('add_game') }}" method="post">
+    <p>
+        <label for="nazev">Název:</label>
+        <input id="nazev" name="nazev" type="text" required>
+    </p>
+    <p>
+        <label for="zanr">Žánr:</label>
+        <input id="zanr" name="zanr" type="text" required>
+    </p>
+    <p>
+        <label>
+            <input type="checkbox" name="dostupna" value="1" checked>
+            Dostupná
+        </label>
+    </p>
+    <p>
+        <label>
+            <input type="checkbox" name="demo" value="1">
+            Demo
+        </label>
+    </p>
+    <button type="submit">Přidat hru</button>
+</form>
+{% endblock %}
